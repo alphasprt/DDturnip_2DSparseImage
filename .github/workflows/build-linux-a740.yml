@@ -1,0 +1,53 @@
+name: Linux A740 test build
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install host tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build flex bison glslang-tools pkg-config python3-pip \
+            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
+            binutils-aarch64-linux-gnu libwayland-dev
+          sudo python3 -m pip install --break-system-packages --quiet \
+            'meson>=1.5' mako pyyaml packaging
+
+      - name: Fetch Mesa main
+        run: scripts/fetch_mesa.sh mesa main
+
+      - name: Build Linux ARM64 Turnip
+        env:
+          BUILD_JOBS: 4
+        run: scripts/build_linux.sh mesa
+
+      - name: Upload Linux driver
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: turnip-linux-aarch64-a740-test
+          path: out/linux/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload patch application log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: turnip-linux-patch-log
+          path: work/linux/patch.log
+          if-no-files-found: ignore
+          retention-days: 14
