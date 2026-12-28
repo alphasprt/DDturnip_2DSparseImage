@@ -1,5 +1,12 @@
 [
   {
+    "file": "linux/0000-turnip-a740-sparse-2d-residency.patch",
+    "targets": [
+      "linux"
+    ],
+    "summary": "Expose tested single-sample sparse 2D image residency on Adreno 740; keep multisample sparse residency gated by A750 UBWC compatibility"
+  },
+  {
     "file": "scripts/gralloc_ubwc_detect.py",
     "targets": [
       "android"
